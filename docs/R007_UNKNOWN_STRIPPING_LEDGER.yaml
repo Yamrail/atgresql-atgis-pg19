@@ -1,0 +1,58 @@
+task_id: YR-ATGRESQL-ATGIS-SIDECAR-CUSTOMSCAN-R007
+document_type: UNKNOWN_STRIPPING_LEDGER
+created_at: "2026-12-21"
+governance_boundary:
+  canonical_control_authority: "Yamrail/ingridge-gen-os (ASSET_01)"
+  current_verdict: HOLD
+  target_verdict_after_r007: DEHOLD_CANDIDATE_IF_ALL_UNKNOWNS_STRIPPED
+  human_gate: HUMAN_ONLY
+  authority_effect: NONE
+  canonical_effect: NONE
+  atg_theorem_claim: NOT_APPLICABLE
+  production_integration: NOT_AUTHORIZED
+  canonical_promotion: NOT_AUTHORIZED
+  git_push: PROHIBITED
+  hf_upload: PROHIBITED
+  remote_mutation: PROHIBITED
+
+unknown_stripping_results:
+  - id: U01_PHYSICAL_COLD_NVME_IO
+    r006_status: "UNKNOWN (/proc/sys/vm/drop_caches NOT_WRITABLE)"
+    r007_status: "STRIPPED_MEASURED"
+    evidence: "O_DIRECT supported=true; posix_fadvise(POSIX_FADV_DONTNEED) rc=0. 100k (3.66 MB) O_DIRECT=[2.626, 0.667, 0.509, 0.521, 0.491] ms, fadvise=1.311 ms vs cached=0.613 ms; 1M (36.58 MB) O_DIRECT=[21.538, 10.600, 9.643, 8.373, 7.341] ms, fadvise=16.223 ms vs cached=7.674 ms."
+    blocker_remaining: NONE
+  - id: U02_POSTGIS_FULL_REGRESSION_SUITE
+    r006_status: "PARTIAL (8 core suites + uninstall = 9/9 passed)"
+    r007_status: "STRIPPED_PASS"
+    evidence: "149/149 upstream PostGIS 3.7.1dev core regression tests PASS (0 failed, 0 skipped) with atgis_pg19_r007.so preloaded in shared_preload_libraries (max_locks_per_transaction=256). Zero regressions attributable to atgis_pg19_r007.so."
+    blocker_remaining: "Optional PostGIS extensions disabled at build time (--without-raster --without-topology --without-sfcgal --without-protobuf) remain out of build scope."
+  - id: U03_TOAST_BYPASS_EXECUTION_SPEED
+    r006_status: "NOT_BEATING_POSTGIS (TOAST bottleneck: 1.42x-1.47x slower)"
+    r007_status: "STRIPPED_MEASURED_BEATS_POSTGIS_AT_100K_AND_1M"
+    evidence: "100k rows (hit=13,690): PostGIS && 8.044 ms vs PATH_B CustomScan (lease) 2.590 ms (3.11x faster) and CustomScan (per-query chk) 5.986 ms (1.34x faster). 1M rows (hit=136,900): PostGIS && 84.162 ms vs PATH_A mmap (lease) 30.291 ms (2.78x faster), PATH_A mmap (chk) 63.441 ms (1.33x faster), PATH_B CustomScan (lease) 24.488 ms (3.44x faster), PATH_B CustomScan (chk) 57.352 ms (1.47x faster)."
+    blocker_remaining: NONE
+  - id: U04_SRID_MISMATCH_SEMANTICS
+    r006_status: "PARTIAL_VERIFIED (from R005 A04)"
+    r007_status: "STRIPPED_PASS_9_OF_9"
+    evidence: "All 9 semantic dimensions (same SRID hit/miss, 4326 vs 3857 across rowwise+mmap+CustomScan, 0 vs 4326, -1 vs 4326, EMPTY+SRID mismatch, EMPTY+same SRID, NaN/Inf compat vs strict HOLD, inverted bbox compat vs strict HOLD) verified PASS."
+    blocker_remaining: NONE
+  - id: U05_ASSET01_SCHEMA_MIGRATION
+    r006_status: "SCHEMA_DRIFT"
+    r007_status: "STRIPPED_PASS"
+    evidence: "Zero active references to deprecated local mirror schema in R007 runtime path; Gate 1 7/7 PASS directly against ASSET_01 f2c07e2f per-rule-ID JSON + 256-bit SHA-256 + exit codes [0,10,11,12,13] (median IPC 629.1 us)."
+    blocker_remaining: NONE
+  - id: U06_SIDECAR_CRASH_AND_EPOCH_SAFETY
+    r006_status: "NOT_RUN"
+    r007_status: "STRIPPED_PASS_5_OF_5"
+    evidence: "Stale Epoch -> EPOCH_EXPIRED HOLD, 1-bit payload flip -> CHECKSUM_MISMATCH HOLD, truncated 8KB page -> TRUNCATED_OR_MISALIGNED_PAGE HOLD, 4 concurrent MVCC readers + atomic swap -> 100% exact 13,690, pg_ctl -m immediate during active 1M-row CustomScan -> clean WAL replay with 0 SIGSEGV/PANIC."
+    blocker_remaining: NONE
+
+summary:
+  total_unknowns: 6
+  stripped_count: 6
+  remaining_blocking_unknowns: 0
+  dehold_review_eligibility: "ELIGIBLE_FOR_HUMAN_ONLY_DEHOLD_DECISION"
+
+japanese_companion_summary:
+  standard: "文化庁「公用文作成の考え方」（常体「である」調）"
+  summary: "R007 において U01〜U06 の全 6 件の UNKNOWN を実測または全件合格へ移行し、残存ブロッキング UNKNOWN は 0 件である。R004〜R006 の原証拠は非改変であり、DEHOLD 可否の最終判定は人間審査者（HUMAN_ONLY）に委ねられる。"

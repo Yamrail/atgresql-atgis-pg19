@@ -1,0 +1,45 @@
+task_id: YR-ATGRESQL-ATGIS-SIDECAR-CUSTOMSCAN-R007
+document_type: LICENSE_IPC_BOUNDARY_AUDIT
+created_at: "2026-12-21"
+governance_boundary:
+  canonical_control_authority: "Yamrail/ingridge-gen-os (ASSET_01)"
+  current_verdict: HOLD
+  target_verdict_after_r007: DEHOLD_CANDIDATE_IF_ALL_UNKNOWNS_STRIPPED
+  human_gate: HUMAN_ONLY
+  authority_effect: NONE
+  canonical_effect: NONE
+  atg_theorem_claim: NOT_APPLICABLE
+  production_integration: NOT_AUTHORIZED
+  canonical_promotion: NOT_AUTHORIZED
+  git_push: PROHIBITED
+  hf_upload: PROHIBITED
+  remote_mutation: PROHIBITED
+
+human_decision_applied:
+  decision_id: D1_license_architecture
+  policy: MAINTAIN_STRICT_IPC_BOUNDARY_SEPARATION
+
+binary_linking_audit:
+  asset01_yr_gates:
+    license: "Apache-2.0"
+    binary_sha256: "daa4c116347d6db52dc7d7a71190eabe9d232047d970abfbf7f0ac63c61ede27"
+    ldd_dependencies: ["linux-vdso.so.1 (0x000078baa2c8f000)", "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000078baa2b84000)", "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000078baa29a2000)", "\t/lib64/ld-linux-x86-64.so.2 (0x000078baa2c91000)"]
+    linked_to_liblwgeom_or_postgis: false
+  atgis_pg19_r007_so:
+    license_target: "GPL-2.0-or-later"
+    binary_sha256: "8f99e1430a3575dea8052c9babd42d67bd3af45edfdf106719ec15a17c5eee07"
+    rust_staticlib_sha256: "91c0eca8b30900772ff5ec9dfc2bfdd5da76d9976637873f3fbad83f261b2288"
+    rust_external_crates: 0
+    linked_to_asset01_or_yr_gates: false
+    ldd_dependency_count: 46
+
+ipc_boundary_contract:
+  transport: "Out-of-process subprocess stdin/stdout strict JSON IPC"
+  direction: "Control/orchestration layer invokes yr-gates CLI; PostgreSQL backend NEVER links ASSET_01"
+  exit_code_boundary: [0, 10, 11, 12, 13]
+  fail_closed_rule: "Only exit_code==0 && status=='PASS' allows execution; all non-zero exits, timeouts, or signals map unconditionally to HOLD."
+  audit_result: "VERIFIED_ZERO_CROSS_LINKING"
+
+japanese_companion_summary:
+  standard: "文化庁「公用文作成の考え方」（常体「である」調）"
+  summary: "ldd 監査により、ASSET_01（yr-gates、Apache-2.0）と atgis_pg19_r007.so（GPL-2.0-or-later 対象）間の静的・動的リンクが皆無であり、プロセス間 JSON IPC 境界が厳格に維持されていることを確認した。"

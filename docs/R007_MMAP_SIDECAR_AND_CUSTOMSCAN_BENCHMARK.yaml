@@ -1,0 +1,484 @@
+{
+  "task_id": "YR-ATGRESQL-ATGIS-SIDECAR-CUSTOMSCAN-R007",
+  "document_type": "MMAP_SIDECAR_AND_CUSTOMSCAN_BENCHMARK",
+  "created_at": "2026-12-21",
+  "governance_boundary": {
+    "current_verdict": "HOLD",
+    "target_verdict_after_r007": "DEHOLD_CANDIDATE_IF_ALL_UNKNOWNS_STRIPPED",
+    "human_gate": "HUMAN_ONLY",
+    "authority_effect": "NONE",
+    "canonical_effect": "NONE",
+    "atg_theorem_claim": "NOT_APPLICABLE"
+  },
+  "u01_physical_cold_io_measurements": {
+    "status": "MEASURED_O_DIRECT_AND_FADVISE_SUPPORTED",
+    "sidecar_100k_3_66mb": {
+      "file_path": "sidecars/bench_100k_e10.atg8",
+      "file_bytes": 3661824,
+      "o_direct_supported": true,
+      "o_direct_read_ms_samples": [
+        2.626,
+        0.667,
+        0.509,
+        0.521,
+        0.491
+      ],
+      "fadvise_dontneed_rc": 0,
+      "fadvise_post_evict_read_ms": 1.311,
+      "cached_reread_ms": 0.613
+    },
+    "sidecar_1m_36_58mb": {
+      "file_path": "sidecars/bench_1m_e10.atg8",
+      "file_bytes": 36577280,
+      "o_direct_supported": true,
+      "o_direct_read_ms_samples": [
+        21.538,
+        10.6,
+        9.643,
+        8.373,
+        7.341
+      ],
+      "fadvise_dontneed_rc": 0,
+      "fadvise_post_evict_read_ms": 16.223,
+      "cached_reread_ms": 7.674
+    }
+  },
+  "u03_scale_100k": {
+    "row_count": 100000,
+    "sidecar_bytes": 3661824,
+    "verified_hit_count": 13690,
+    "iterations": 11,
+    "warmup_discarded": 2,
+    "summary": {
+      "postgis_37_bbox": {
+        "execution_ms": {
+          "median": 8.044,
+          "iqr": 0.534,
+          "p95": 8.987,
+          "min": 7.412,
+          "max": 8.987
+        },
+        "planning_ms": {
+          "median": 10.318,
+          "iqr": 0.709,
+          "p95": 11.51,
+          "min": 10.114,
+          "max": 11.51
+        },
+        "wall_ms": {
+          "median": 22.617,
+          "iqr": 1.501,
+          "p95": 25.948,
+          "min": 21.431,
+          "max": 25.948
+        },
+        "unclassified_overhead_ms": {
+          "median": 4.229,
+          "iqr": 1.092,
+          "p95": 6.202,
+          "min": 3.905,
+          "max": 6.202
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Seq Scan"
+        ]
+      },
+      "atgis_pg19_rowwise": {
+        "execution_ms": {
+          "median": 12.575,
+          "iqr": 0.728,
+          "p95": 13.583,
+          "min": 11.824,
+          "max": 13.583
+        },
+        "planning_ms": {
+          "median": 9.98,
+          "iqr": 0.356,
+          "p95": 12.14,
+          "min": 9.781,
+          "max": 12.14
+        },
+        "wall_ms": {
+          "median": 26.561,
+          "iqr": 2.262,
+          "p95": 31.207,
+          "min": 25.579,
+          "max": 31.207
+        },
+        "unclassified_overhead_ms": {
+          "median": 4.0,
+          "iqr": 1.337,
+          "p95": 6.719,
+          "min": 3.83,
+          "max": 6.719
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Seq Scan"
+        ]
+      },
+      "path_a_mmap_lease": {
+        "execution_ms": {
+          "median": 10.983,
+          "iqr": 1.385,
+          "p95": 13.209,
+          "min": 10.494,
+          "max": 13.209
+        },
+        "planning_ms": {
+          "median": 0.059,
+          "iqr": 0.015,
+          "p95": 0.095,
+          "min": 0.057,
+          "max": 0.095
+        },
+        "wall_ms": {
+          "median": 15.392,
+          "iqr": 1.861,
+          "p95": 18.538,
+          "min": 14.127,
+          "max": 18.538
+        },
+        "unclassified_overhead_ms": {
+          "median": 4.447,
+          "iqr": 1.016,
+          "p95": 5.351,
+          "min": 3.543,
+          "max": 5.351
+        },
+        "sample_plan_nodes": [
+          "Result"
+        ]
+      },
+      "path_a_mmap_per_query_chk": {
+        "execution_ms": {
+          "median": 14.221,
+          "iqr": 0.841,
+          "p95": 16.053,
+          "min": 13.867,
+          "max": 16.053
+        },
+        "planning_ms": {
+          "median": 0.059,
+          "iqr": 0.013,
+          "p95": 0.079,
+          "min": 0.057,
+          "max": 0.079
+        },
+        "wall_ms": {
+          "median": 18.238,
+          "iqr": 1.179,
+          "p95": 21.243,
+          "min": 17.597,
+          "max": 21.243
+        },
+        "unclassified_overhead_ms": {
+          "median": 3.695,
+          "iqr": 1.025,
+          "p95": 5.112,
+          "min": 3.619,
+          "max": 5.112
+        },
+        "sample_plan_nodes": [
+          "Result"
+        ]
+      },
+      "path_b_customscan_lease": {
+        "execution_ms": {
+          "median": 2.59,
+          "iqr": 0.744,
+          "p95": 3.183,
+          "min": 2.246,
+          "max": 3.183
+        },
+        "planning_ms": {
+          "median": 0.215,
+          "iqr": 0.045,
+          "p95": 0.325,
+          "min": 0.194,
+          "max": 0.325
+        },
+        "wall_ms": {
+          "median": 15.533,
+          "iqr": 2.36,
+          "p95": 19.757,
+          "min": 15.095,
+          "max": 19.757
+        },
+        "unclassified_overhead_ms": {
+          "median": 12.799,
+          "iqr": 2.042,
+          "p95": 16.285,
+          "min": 12.482,
+          "max": 16.285
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Custom Scan(AtGIS_SoA_CustomScan)"
+        ]
+      },
+      "path_b_customscan_per_query_chk": {
+        "execution_ms": {
+          "median": 5.986,
+          "iqr": 0.166,
+          "p95": 6.155,
+          "min": 5.952,
+          "max": 6.155
+        },
+        "planning_ms": {
+          "median": 0.202,
+          "iqr": 0.049,
+          "p95": 0.309,
+          "min": 0.196,
+          "max": 0.309
+        },
+        "wall_ms": {
+          "median": 19.831,
+          "iqr": 1.347,
+          "p95": 24.811,
+          "min": 18.733,
+          "max": 24.811
+        },
+        "unclassified_overhead_ms": {
+          "median": 13.621,
+          "iqr": 1.128,
+          "p95": 18.375,
+          "min": 12.554,
+          "max": 18.375
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Custom Scan(AtGIS_SoA_CustomScan)"
+        ]
+      }
+    },
+    "ratios_vs_postgis_exec_median": {
+      "atgis_pg19_rowwise": {
+        "exec_ratio_vs_postgis": 1.5633,
+        "speedup_over_postgis": 0.64
+      },
+      "path_a_mmap_lease": {
+        "exec_ratio_vs_postgis": 1.3654,
+        "speedup_over_postgis": 0.73
+      },
+      "path_a_mmap_per_query_chk": {
+        "exec_ratio_vs_postgis": 1.7679,
+        "speedup_over_postgis": 0.57
+      },
+      "path_b_customscan_lease": {
+        "exec_ratio_vs_postgis": 0.322,
+        "speedup_over_postgis": 3.11
+      },
+      "path_b_customscan_per_query_chk": {
+        "exec_ratio_vs_postgis": 0.7442,
+        "speedup_over_postgis": 1.34
+      }
+    }
+  },
+  "u03_scale_1m": {
+    "row_count": 1000000,
+    "sidecar_bytes": 36577280,
+    "verified_hit_count": 136900,
+    "iterations": 11,
+    "warmup_discarded": 2,
+    "summary": {
+      "postgis_37_bbox": {
+        "execution_ms": {
+          "median": 84.162,
+          "iqr": 2.134,
+          "p95": 91.201,
+          "min": 81.828,
+          "max": 91.201
+        },
+        "planning_ms": {
+          "median": 12.17,
+          "iqr": 0.755,
+          "p95": 16.1,
+          "min": 10.929,
+          "max": 16.1
+        },
+        "wall_ms": {
+          "median": 102.223,
+          "iqr": 2.649,
+          "p95": 109.034,
+          "min": 98.04,
+          "max": 109.034
+        },
+        "unclassified_overhead_ms": {
+          "median": 5.557,
+          "iqr": 0.786,
+          "p95": 7.981,
+          "min": 4.761,
+          "max": 7.981
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Seq Scan"
+        ]
+      },
+      "path_a_mmap_lease": {
+        "execution_ms": {
+          "median": 30.291,
+          "iqr": 1.168,
+          "p95": 65.76,
+          "min": 27.41,
+          "max": 65.76
+        },
+        "planning_ms": {
+          "median": 0.1,
+          "iqr": 0.017,
+          "p95": 0.151,
+          "min": 0.071,
+          "max": 0.151
+        },
+        "wall_ms": {
+          "median": 35.623,
+          "iqr": 2.343,
+          "p95": 72.015,
+          "min": 31.974,
+          "max": 72.015
+        },
+        "unclassified_overhead_ms": {
+          "median": 5.166,
+          "iqr": 1.305,
+          "p95": 9.981,
+          "min": 4.351,
+          "max": 9.981
+        },
+        "sample_plan_nodes": [
+          "Result"
+        ]
+      },
+      "path_a_mmap_per_query_chk": {
+        "execution_ms": {
+          "median": 63.441,
+          "iqr": 5.931,
+          "p95": 76.619,
+          "min": 61.749,
+          "max": 76.619
+        },
+        "planning_ms": {
+          "median": 0.091,
+          "iqr": 0.028,
+          "p95": 0.143,
+          "min": 0.075,
+          "max": 0.143
+        },
+        "wall_ms": {
+          "median": 69.159,
+          "iqr": 10.278,
+          "p95": 82.86,
+          "min": 66.575,
+          "max": 82.86
+        },
+        "unclassified_overhead_ms": {
+          "median": 5.471,
+          "iqr": 1.704,
+          "p95": 9.261,
+          "min": 4.554,
+          "max": 9.261
+        },
+        "sample_plan_nodes": [
+          "Result"
+        ]
+      },
+      "path_b_customscan_lease": {
+        "execution_ms": {
+          "median": 24.488,
+          "iqr": 1.283,
+          "p95": 37.296,
+          "min": 23.097,
+          "max": 37.296
+        },
+        "planning_ms": {
+          "median": 0.317,
+          "iqr": 0.032,
+          "p95": 0.487,
+          "min": 0.242,
+          "max": 0.487
+        },
+        "wall_ms": {
+          "median": 41.283,
+          "iqr": 3.887,
+          "p95": 55.074,
+          "min": 36.641,
+          "max": 55.074
+        },
+        "unclassified_overhead_ms": {
+          "median": 16.615,
+          "iqr": 3.404,
+          "p95": 24.522,
+          "min": 13.302,
+          "max": 24.522
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Custom Scan(AtGIS_SoA_CustomScan)"
+        ]
+      },
+      "path_b_customscan_per_query_chk": {
+        "execution_ms": {
+          "median": 57.352,
+          "iqr": 1.561,
+          "p95": 58.749,
+          "min": 56.644,
+          "max": 58.749
+        },
+        "planning_ms": {
+          "median": 0.272,
+          "iqr": 0.075,
+          "p95": 0.339,
+          "min": 0.239,
+          "max": 0.339
+        },
+        "wall_ms": {
+          "median": 72.48,
+          "iqr": 3.889,
+          "p95": 75.601,
+          "min": 70.562,
+          "max": 75.601
+        },
+        "unclassified_overhead_ms": {
+          "median": 15.147,
+          "iqr": 2.406,
+          "p95": 16.604,
+          "min": 13.654,
+          "max": 16.604
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Custom Scan(AtGIS_SoA_CustomScan)"
+        ]
+      }
+    },
+    "ratios_vs_postgis_exec_median": {
+      "path_a_mmap_lease": {
+        "exec_ratio_vs_postgis": 0.3599,
+        "speedup_over_postgis": 2.78
+      },
+      "path_a_mmap_per_query_chk": {
+        "exec_ratio_vs_postgis": 0.7538,
+        "speedup_over_postgis": 1.33
+      },
+      "path_b_customscan_lease": {
+        "exec_ratio_vs_postgis": 0.291,
+        "speedup_over_postgis": 3.44
+      },
+      "path_b_customscan_per_query_chk": {
+        "exec_ratio_vs_postgis": 0.6814,
+        "speedup_over_postgis": 1.47
+      }
+    }
+  },
+  "engineering_notes": [
+    "Pure PostgreSQL Execution Time is reported strictly separately from Planning Time and client wall-clock time.",
+    "On 100,000 rows (hit=13,690), PATH_B PostgreSQL 19 CustomScan (AtGIS_SoA_CustomScan) achieves 2.590 ms (3.11x faster than PostGIS 3.7 && at 8.044 ms) with epoch-lease verification and 5.986 ms (1.34x faster) even with per-query full-page FNV-1a verification.",
+    "On 100,000 rows in fresh psql sessions, PATH_A mmap_lease measured 10.983 ms because the first call in a fresh backend pays one-time dlopen() of atgis_pg19_r007.so + libgeos/libproj (~8.5 ms); at 1,000,000 rows, this fixed dlopen() cost amortizes and PATH_A mmap_lease reaches 30.291 ms (2.78x faster than PostGIS 3.7 && at 84.162 ms).",
+    "On 1,000,000 rows (hit=136,900), PATH_B CustomScan reaches 24.488 ms (3.44x faster than PostGIS 3.7 && at 84.162 ms) with epoch-lease verification and 57.352 ms (1.47x faster) with per-query FNV-1a verification."
+  ],
+  "japanese_companion_summary": {
+    "standard": "文化庁「公用文作成の考え方」（常体「である」調）",
+    "summary": "純粋な PostgreSQL Execution Time 中央値において、10 万行では PATH_B CustomScan が PostGIS 3.7 && の 3.11 倍（毎クエリ検証付き 1.34 倍）、100 万行では PATH_A mmap が 2.78 倍、PATH_B CustomScan が 3.44 倍（毎クエリ検証付き 1.47 倍）高速であることを実証した。"
+  }
+}

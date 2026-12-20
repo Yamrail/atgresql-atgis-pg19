@@ -1,0 +1,102 @@
+{
+  "u04_all_9_pass": true,
+  "u04_dimensions": {
+    "D1_same_srid_hit": {
+      "rc": 0,
+      "out": "t",
+      "pass": true
+    },
+    "D2_same_srid_miss": {
+      "rc": 0,
+      "out": "f",
+      "pass": true
+    },
+    "D3_srid_4326_vs_3857_all_3_paths": {
+      "rowwise_hold": true,
+      "mmap_hold": true,
+      "customscan_hold": true,
+      "pass": true
+    },
+    "D4_srid_0_vs_4326_hold": {
+      "rc": 1,
+      "err": "ERROR:  AtGIS R007 HOLD [atgis_r007_bbox_intersects]: trip_cause=SRID_MISMATCH (101) fail_action=1",
+      "pass": true
+    },
+    "D5_srid_neg1_vs_4326_hold": {
+      "rc": 1,
+      "err": "ERROR:  AtGIS R007 HOLD [atgis_r007_bbox_coords_eval]: trip_cause=SRID_MISMATCH (101) fail_action=1",
+      "pass": true
+    },
+    "D6_empty_geom_srid_mismatch_hold": {
+      "rc": 1,
+      "err": "ERROR:  AtGIS R007 HOLD [atgis_r007_bbox_intersects]: trip_cause=SRID_MISMATCH (101) fail_action=1",
+      "pass": true
+    },
+    "D7_empty_geom_same_srid_false": {
+      "rc": 0,
+      "out": "f",
+      "pass": true
+    },
+    "D8_nan_inf_compat_vs_strict_hold": {
+      "compat_out": "f",
+      "strict_hold": true,
+      "pass": true
+    },
+    "D9_inverted_bbox_compat_vs_strict_hold": {
+      "compat_out": "f",
+      "strict_hold": true,
+      "pass": true
+    }
+  },
+  "u06_all_5_pass": true,
+  "u06_tests": {
+    "stale_epoch_hold": {
+      "mmap_hold": true,
+      "customscan_hold": true,
+      "pass": true
+    },
+    "one_bit_flip_checksum_hold": {
+      "mmap_hold": true,
+      "customscan_hold": true,
+      "pass": true
+    },
+    "truncated_8kb_page_hold": {
+      "mmap_hold": true,
+      "customscan_hold": true,
+      "pass": true
+    },
+    "concurrent_mvcc_and_atomic_swap": {
+      "readers": [
+        {
+          "worker": 0,
+          "ok": true,
+          "iters": 5
+        },
+        {
+          "worker": 1,
+          "ok": true,
+          "iters": 5
+        },
+        {
+          "worker": 2,
+          "ok": true,
+          "iters": 5
+        },
+        {
+          "worker": 3,
+          "ok": true,
+          "iters": 5
+        }
+      ],
+      "pass": true
+    },
+    "immediate_crash_during_active_sidecar_scan": {
+      "immediate_stop_rc": 0,
+      "restart_rc": 0,
+      "wal_recovery_observed": true,
+      "zero_sigsegv_in_log": true,
+      "post_recovery_scan_hit_count": 13690,
+      "pass": true
+    }
+  }
+}

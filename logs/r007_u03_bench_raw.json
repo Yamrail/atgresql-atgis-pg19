@@ -1,0 +1,1625 @@
+{
+  "cache_state": "os_page_cache_only (see U01 O_DIRECT probe for physical cold I/O)",
+  "scale_100k": {
+    "table": "r007_bench_100k",
+    "row_count": 100000,
+    "sidecar_bytes": 3661824,
+    "verified_hit_count": 13690,
+    "iterations": 11,
+    "warmup_discarded": 2,
+    "summary": {
+      "postgis_37_bbox": {
+        "execution_ms": {
+          "median": 8.044,
+          "iqr": 0.534,
+          "p95": 8.987,
+          "min": 7.412,
+          "max": 8.987
+        },
+        "planning_ms": {
+          "median": 10.318,
+          "iqr": 0.709,
+          "p95": 11.51,
+          "min": 10.114,
+          "max": 11.51
+        },
+        "wall_ms": {
+          "median": 22.617,
+          "iqr": 1.501,
+          "p95": 25.948,
+          "min": 21.431,
+          "max": 25.948
+        },
+        "unclassified_overhead_ms": {
+          "median": 4.229,
+          "iqr": 1.092,
+          "p95": 6.202,
+          "min": 3.905,
+          "max": 6.202
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Seq Scan"
+        ]
+      },
+      "atgis_pg19_rowwise": {
+        "execution_ms": {
+          "median": 12.575,
+          "iqr": 0.728,
+          "p95": 13.583,
+          "min": 11.824,
+          "max": 13.583
+        },
+        "planning_ms": {
+          "median": 9.98,
+          "iqr": 0.356,
+          "p95": 12.14,
+          "min": 9.781,
+          "max": 12.14
+        },
+        "wall_ms": {
+          "median": 26.561,
+          "iqr": 2.262,
+          "p95": 31.207,
+          "min": 25.579,
+          "max": 31.207
+        },
+        "unclassified_overhead_ms": {
+          "median": 4.0,
+          "iqr": 1.337,
+          "p95": 6.719,
+          "min": 3.83,
+          "max": 6.719
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Seq Scan"
+        ]
+      },
+      "path_a_mmap_lease": {
+        "execution_ms": {
+          "median": 10.983,
+          "iqr": 1.385,
+          "p95": 13.209,
+          "min": 10.494,
+          "max": 13.209
+        },
+        "planning_ms": {
+          "median": 0.059,
+          "iqr": 0.015,
+          "p95": 0.095,
+          "min": 0.057,
+          "max": 0.095
+        },
+        "wall_ms": {
+          "median": 15.392,
+          "iqr": 1.861,
+          "p95": 18.538,
+          "min": 14.127,
+          "max": 18.538
+        },
+        "unclassified_overhead_ms": {
+          "median": 4.447,
+          "iqr": 1.016,
+          "p95": 5.351,
+          "min": 3.543,
+          "max": 5.351
+        },
+        "sample_plan_nodes": [
+          "Result"
+        ]
+      },
+      "path_a_mmap_per_query_chk": {
+        "execution_ms": {
+          "median": 14.221,
+          "iqr": 0.841,
+          "p95": 16.053,
+          "min": 13.867,
+          "max": 16.053
+        },
+        "planning_ms": {
+          "median": 0.059,
+          "iqr": 0.013,
+          "p95": 0.079,
+          "min": 0.057,
+          "max": 0.079
+        },
+        "wall_ms": {
+          "median": 18.238,
+          "iqr": 1.179,
+          "p95": 21.243,
+          "min": 17.597,
+          "max": 21.243
+        },
+        "unclassified_overhead_ms": {
+          "median": 3.695,
+          "iqr": 1.025,
+          "p95": 5.112,
+          "min": 3.619,
+          "max": 5.112
+        },
+        "sample_plan_nodes": [
+          "Result"
+        ]
+      },
+      "path_b_customscan_lease": {
+        "execution_ms": {
+          "median": 2.59,
+          "iqr": 0.744,
+          "p95": 3.183,
+          "min": 2.246,
+          "max": 3.183
+        },
+        "planning_ms": {
+          "median": 0.215,
+          "iqr": 0.045,
+          "p95": 0.325,
+          "min": 0.194,
+          "max": 0.325
+        },
+        "wall_ms": {
+          "median": 15.533,
+          "iqr": 2.36,
+          "p95": 19.757,
+          "min": 15.095,
+          "max": 19.757
+        },
+        "unclassified_overhead_ms": {
+          "median": 12.799,
+          "iqr": 2.042,
+          "p95": 16.285,
+          "min": 12.482,
+          "max": 16.285
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Custom Scan(AtGIS_SoA_CustomScan)"
+        ]
+      },
+      "path_b_customscan_per_query_chk": {
+        "execution_ms": {
+          "median": 5.986,
+          "iqr": 0.166,
+          "p95": 6.155,
+          "min": 5.952,
+          "max": 6.155
+        },
+        "planning_ms": {
+          "median": 0.202,
+          "iqr": 0.049,
+          "p95": 0.309,
+          "min": 0.196,
+          "max": 0.309
+        },
+        "wall_ms": {
+          "median": 19.831,
+          "iqr": 1.347,
+          "p95": 24.811,
+          "min": 18.733,
+          "max": 24.811
+        },
+        "unclassified_overhead_ms": {
+          "median": 13.621,
+          "iqr": 1.128,
+          "p95": 18.375,
+          "min": 12.554,
+          "max": 18.375
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Custom Scan(AtGIS_SoA_CustomScan)"
+        ]
+      }
+    },
+    "ratios_vs_postgis_exec_median": {
+      "atgis_pg19_rowwise": {
+        "exec_ratio_vs_postgis": 1.5633,
+        "speedup_over_postgis": 0.64
+      },
+      "path_a_mmap_lease": {
+        "exec_ratio_vs_postgis": 1.3654,
+        "speedup_over_postgis": 0.73
+      },
+      "path_a_mmap_per_query_chk": {
+        "exec_ratio_vs_postgis": 1.7679,
+        "speedup_over_postgis": 0.57
+      },
+      "path_b_customscan_lease": {
+        "exec_ratio_vs_postgis": 0.322,
+        "speedup_over_postgis": 3.11
+      },
+      "path_b_customscan_per_query_chk": {
+        "exec_ratio_vs_postgis": 0.7442,
+        "speedup_over_postgis": 1.34
+      }
+    },
+    "raw_samples": {
+      "postgis_37_bbox": [
+        {
+          "wall_ms": 22.07,
+          "planning_ms": 10.318,
+          "execution_ms": 7.756,
+          "unclassified_overhead_ms": 3.996,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 22.952,
+          "planning_ms": 10.311,
+          "execution_ms": 8.075,
+          "unclassified_overhead_ms": 4.566,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 22.457,
+          "planning_ms": 10.235,
+          "execution_ms": 7.993,
+          "unclassified_overhead_ms": 4.229,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 21.781,
+          "planning_ms": 10.119,
+          "execution_ms": 7.659,
+          "unclassified_overhead_ms": 4.003,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 22.617,
+          "planning_ms": 10.94,
+          "execution_ms": 7.562,
+          "unclassified_overhead_ms": 4.115,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 22.436,
+          "planning_ms": 10.231,
+          "execution_ms": 8.193,
+          "unclassified_overhead_ms": 4.012,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 21.431,
+          "planning_ms": 10.114,
+          "execution_ms": 7.412,
+          "unclassified_overhead_ms": 3.905,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 23.571,
+          "planning_ms": 10.394,
+          "execution_ms": 8.082,
+          "unclassified_overhead_ms": 5.095,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 23.189,
+          "planning_ms": 10.739,
+          "execution_ms": 8.044,
+          "unclassified_overhead_ms": 4.406,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 25.869,
+          "planning_ms": 11.51,
+          "execution_ms": 8.987,
+          "unclassified_overhead_ms": 5.372,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 25.948,
+          "planning_ms": 11.508,
+          "execution_ms": 8.238,
+          "unclassified_overhead_ms": 6.202,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        }
+      ],
+      "atgis_pg19_rowwise": [
+        {
+          "wall_ms": 25.952,
+          "planning_ms": 9.98,
+          "execution_ms": 12.007,
+          "unclassified_overhead_ms": 3.965,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 27.906,
+          "planning_ms": 10.114,
+          "execution_ms": 12.575,
+          "unclassified_overhead_ms": 5.217,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 25.759,
+          "planning_ms": 9.781,
+          "execution_ms": 12.004,
+          "unclassified_overhead_ms": 3.974,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 26.092,
+          "planning_ms": 9.907,
+          "execution_ms": 12.285,
+          "unclassified_overhead_ms": 3.9,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 25.963,
+          "planning_ms": 9.909,
+          "execution_ms": 12.054,
+          "unclassified_overhead_ms": 4.0,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 26.561,
+          "planning_ms": 9.836,
+          "execution_ms": 12.765,
+          "unclassified_overhead_ms": 3.96,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 25.579,
+          "planning_ms": 9.925,
+          "execution_ms": 11.824,
+          "unclassified_overhead_ms": 3.83,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 26.906,
+          "planning_ms": 10.159,
+          "execution_ms": 12.735,
+          "unclassified_overhead_ms": 4.012,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 28.214,
+          "planning_ms": 10.263,
+          "execution_ms": 12.654,
+          "unclassified_overhead_ms": 5.297,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 31.207,
+          "planning_ms": 12.14,
+          "execution_ms": 13.583,
+          "unclassified_overhead_ms": 5.484,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 30.545,
+          "planning_ms": 11.208,
+          "execution_ms": 12.618,
+          "unclassified_overhead_ms": 6.719,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        }
+      ],
+      "path_a_mmap_lease": [
+        {
+          "wall_ms": 15.644,
+          "planning_ms": 0.059,
+          "execution_ms": 10.983,
+          "unclassified_overhead_ms": 4.602,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 14.681,
+          "planning_ms": 0.058,
+          "execution_ms": 10.831,
+          "unclassified_overhead_ms": 3.792,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 15.392,
+          "planning_ms": 0.065,
+          "execution_ms": 10.88,
+          "unclassified_overhead_ms": 4.447,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 15.134,
+          "planning_ms": 0.058,
+          "execution_ms": 10.507,
+          "unclassified_overhead_ms": 4.569,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 15.595,
+          "planning_ms": 0.058,
+          "execution_ms": 11.02,
+          "unclassified_overhead_ms": 4.517,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 14.127,
+          "planning_ms": 0.09,
+          "execution_ms": 10.494,
+          "unclassified_overhead_ms": 3.543,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 14.732,
+          "planning_ms": 0.057,
+          "execution_ms": 11.121,
+          "unclassified_overhead_ms": 3.554,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 14.368,
+          "planning_ms": 0.058,
+          "execution_ms": 10.724,
+          "unclassified_overhead_ms": 3.586,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 16.542,
+          "planning_ms": 0.066,
+          "execution_ms": 12.109,
+          "unclassified_overhead_ms": 4.367,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 17.716,
+          "planning_ms": 0.073,
+          "execution_ms": 12.292,
+          "unclassified_overhead_ms": 5.351,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 18.538,
+          "planning_ms": 0.095,
+          "execution_ms": 13.209,
+          "unclassified_overhead_ms": 5.234,
+          "plan_nodes": [
+            "Result"
+          ]
+        }
+      ],
+      "path_a_mmap_per_query_chk": [
+        {
+          "wall_ms": 18.9,
+          "planning_ms": 0.059,
+          "execution_ms": 14.322,
+          "unclassified_overhead_ms": 4.519,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 18.238,
+          "planning_ms": 0.07,
+          "execution_ms": 14.473,
+          "unclassified_overhead_ms": 3.695,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 17.844,
+          "planning_ms": 0.059,
+          "execution_ms": 14.156,
+          "unclassified_overhead_ms": 3.629,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 17.597,
+          "planning_ms": 0.057,
+          "execution_ms": 13.867,
+          "unclassified_overhead_ms": 3.673,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 17.723,
+          "planning_ms": 0.057,
+          "execution_ms": 14.012,
+          "unclassified_overhead_ms": 3.654,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 17.768,
+          "planning_ms": 0.06,
+          "execution_ms": 14.089,
+          "unclassified_overhead_ms": 3.619,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 17.77,
+          "planning_ms": 0.057,
+          "execution_ms": 14.071,
+          "unclassified_overhead_ms": 3.642,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 18.947,
+          "planning_ms": 0.059,
+          "execution_ms": 14.221,
+          "unclassified_overhead_ms": 4.667,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 18.683,
+          "planning_ms": 0.059,
+          "execution_ms": 14.912,
+          "unclassified_overhead_ms": 3.712,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 21.243,
+          "planning_ms": 0.078,
+          "execution_ms": 16.053,
+          "unclassified_overhead_ms": 5.112,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 20.085,
+          "planning_ms": 0.079,
+          "execution_ms": 15.116,
+          "unclassified_overhead_ms": 4.89,
+          "plan_nodes": [
+            "Result"
+          ]
+        }
+      ],
+      "path_b_customscan_lease": [
+        {
+          "wall_ms": 16.05,
+          "planning_ms": 0.203,
+          "execution_ms": 3.156,
+          "unclassified_overhead_ms": 12.691,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 15.095,
+          "planning_ms": 0.202,
+          "execution_ms": 2.411,
+          "unclassified_overhead_ms": 12.482,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 15.397,
+          "planning_ms": 0.213,
+          "execution_ms": 2.59,
+          "unclassified_overhead_ms": 12.594,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 15.272,
+          "planning_ms": 0.227,
+          "execution_ms": 2.246,
+          "unclassified_overhead_ms": 12.799,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 15.324,
+          "planning_ms": 0.213,
+          "execution_ms": 2.479,
+          "unclassified_overhead_ms": 12.632,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 15.533,
+          "planning_ms": 0.232,
+          "execution_ms": 2.453,
+          "unclassified_overhead_ms": 12.848,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 16.117,
+          "planning_ms": 0.215,
+          "execution_ms": 2.645,
+          "unclassified_overhead_ms": 13.257,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 15.149,
+          "planning_ms": 0.194,
+          "execution_ms": 2.406,
+          "unclassified_overhead_ms": 12.549,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 17.632,
+          "planning_ms": 0.248,
+          "execution_ms": 2.748,
+          "unclassified_overhead_ms": 14.636,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 19.757,
+          "planning_ms": 0.317,
+          "execution_ms": 3.155,
+          "unclassified_overhead_ms": 16.285,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 18.788,
+          "planning_ms": 0.325,
+          "execution_ms": 3.183,
+          "unclassified_overhead_ms": 15.28,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        }
+      ],
+      "path_b_customscan_per_query_chk": [
+        {
+          "wall_ms": 19.831,
+          "planning_ms": 0.201,
+          "execution_ms": 6.009,
+          "unclassified_overhead_ms": 13.621,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 18.733,
+          "planning_ms": 0.197,
+          "execution_ms": 5.982,
+          "unclassified_overhead_ms": 12.554,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 18.94,
+          "planning_ms": 0.196,
+          "execution_ms": 5.952,
+          "unclassified_overhead_ms": 12.792,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 20.125,
+          "planning_ms": 0.238,
+          "execution_ms": 5.967,
+          "unclassified_overhead_ms": 13.92,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 19.972,
+          "planning_ms": 0.203,
+          "execution_ms": 5.991,
+          "unclassified_overhead_ms": 13.778,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 19.14,
+          "planning_ms": 0.198,
+          "execution_ms": 5.986,
+          "unclassified_overhead_ms": 12.956,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 18.917,
+          "planning_ms": 0.202,
+          "execution_ms": 5.956,
+          "unclassified_overhead_ms": 12.759,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 19.086,
+          "planning_ms": 0.201,
+          "execution_ms": 5.961,
+          "unclassified_overhead_ms": 12.924,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 24.811,
+          "planning_ms": 0.309,
+          "execution_ms": 6.127,
+          "unclassified_overhead_ms": 18.375,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 21.529,
+          "planning_ms": 0.259,
+          "execution_ms": 6.155,
+          "unclassified_overhead_ms": 15.115,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 20.287,
+          "planning_ms": 0.247,
+          "execution_ms": 6.127,
+          "unclassified_overhead_ms": 13.913,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        }
+      ]
+    }
+  },
+  "scale_1m": {
+    "table": "r007_bench_1m",
+    "row_count": 1000000,
+    "sidecar_bytes": 36577280,
+    "verified_hit_count": 136900,
+    "iterations": 11,
+    "warmup_discarded": 2,
+    "summary": {
+      "postgis_37_bbox": {
+        "execution_ms": {
+          "median": 84.162,
+          "iqr": 2.134,
+          "p95": 91.201,
+          "min": 81.828,
+          "max": 91.201
+        },
+        "planning_ms": {
+          "median": 12.17,
+          "iqr": 0.755,
+          "p95": 16.1,
+          "min": 10.929,
+          "max": 16.1
+        },
+        "wall_ms": {
+          "median": 102.223,
+          "iqr": 2.649,
+          "p95": 109.034,
+          "min": 98.04,
+          "max": 109.034
+        },
+        "unclassified_overhead_ms": {
+          "median": 5.557,
+          "iqr": 0.786,
+          "p95": 7.981,
+          "min": 4.761,
+          "max": 7.981
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Seq Scan"
+        ]
+      },
+      "path_a_mmap_lease": {
+        "execution_ms": {
+          "median": 30.291,
+          "iqr": 1.168,
+          "p95": 65.76,
+          "min": 27.41,
+          "max": 65.76
+        },
+        "planning_ms": {
+          "median": 0.1,
+          "iqr": 0.017,
+          "p95": 0.151,
+          "min": 0.071,
+          "max": 0.151
+        },
+        "wall_ms": {
+          "median": 35.623,
+          "iqr": 2.343,
+          "p95": 72.015,
+          "min": 31.974,
+          "max": 72.015
+        },
+        "unclassified_overhead_ms": {
+          "median": 5.166,
+          "iqr": 1.305,
+          "p95": 9.981,
+          "min": 4.351,
+          "max": 9.981
+        },
+        "sample_plan_nodes": [
+          "Result"
+        ]
+      },
+      "path_a_mmap_per_query_chk": {
+        "execution_ms": {
+          "median": 63.441,
+          "iqr": 5.931,
+          "p95": 76.619,
+          "min": 61.749,
+          "max": 76.619
+        },
+        "planning_ms": {
+          "median": 0.091,
+          "iqr": 0.028,
+          "p95": 0.143,
+          "min": 0.075,
+          "max": 0.143
+        },
+        "wall_ms": {
+          "median": 69.159,
+          "iqr": 10.278,
+          "p95": 82.86,
+          "min": 66.575,
+          "max": 82.86
+        },
+        "unclassified_overhead_ms": {
+          "median": 5.471,
+          "iqr": 1.704,
+          "p95": 9.261,
+          "min": 4.554,
+          "max": 9.261
+        },
+        "sample_plan_nodes": [
+          "Result"
+        ]
+      },
+      "path_b_customscan_lease": {
+        "execution_ms": {
+          "median": 24.488,
+          "iqr": 1.283,
+          "p95": 37.296,
+          "min": 23.097,
+          "max": 37.296
+        },
+        "planning_ms": {
+          "median": 0.317,
+          "iqr": 0.032,
+          "p95": 0.487,
+          "min": 0.242,
+          "max": 0.487
+        },
+        "wall_ms": {
+          "median": 41.283,
+          "iqr": 3.887,
+          "p95": 55.074,
+          "min": 36.641,
+          "max": 55.074
+        },
+        "unclassified_overhead_ms": {
+          "median": 16.615,
+          "iqr": 3.404,
+          "p95": 24.522,
+          "min": 13.302,
+          "max": 24.522
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Custom Scan(AtGIS_SoA_CustomScan)"
+        ]
+      },
+      "path_b_customscan_per_query_chk": {
+        "execution_ms": {
+          "median": 57.352,
+          "iqr": 1.561,
+          "p95": 58.749,
+          "min": 56.644,
+          "max": 58.749
+        },
+        "planning_ms": {
+          "median": 0.272,
+          "iqr": 0.075,
+          "p95": 0.339,
+          "min": 0.239,
+          "max": 0.339
+        },
+        "wall_ms": {
+          "median": 72.48,
+          "iqr": 3.889,
+          "p95": 75.601,
+          "min": 70.562,
+          "max": 75.601
+        },
+        "unclassified_overhead_ms": {
+          "median": 15.147,
+          "iqr": 2.406,
+          "p95": 16.604,
+          "min": 13.654,
+          "max": 16.604
+        },
+        "sample_plan_nodes": [
+          "Aggregate",
+          "Custom Scan(AtGIS_SoA_CustomScan)"
+        ]
+      }
+    },
+    "ratios_vs_postgis_exec_median": {
+      "path_a_mmap_lease": {
+        "exec_ratio_vs_postgis": 0.3599,
+        "speedup_over_postgis": 2.78
+      },
+      "path_a_mmap_per_query_chk": {
+        "exec_ratio_vs_postgis": 0.7538,
+        "speedup_over_postgis": 1.33
+      },
+      "path_b_customscan_lease": {
+        "exec_ratio_vs_postgis": 0.291,
+        "speedup_over_postgis": 3.44
+      },
+      "path_b_customscan_per_query_chk": {
+        "exec_ratio_vs_postgis": 0.6814,
+        "speedup_over_postgis": 1.47
+      }
+    },
+    "raw_samples": {
+      "postgis_37_bbox": [
+        {
+          "wall_ms": 102.223,
+          "planning_ms": 12.032,
+          "execution_ms": 84.701,
+          "unclassified_overhead_ms": 5.49,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 101.439,
+          "planning_ms": 12.17,
+          "execution_ms": 83.749,
+          "unclassified_overhead_ms": 5.52,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 109.034,
+          "planning_ms": 12.276,
+          "execution_ms": 91.201,
+          "unclassified_overhead_ms": 5.557,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 101.631,
+          "planning_ms": 12.098,
+          "execution_ms": 83.511,
+          "unclassified_overhead_ms": 6.022,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 103.094,
+          "planning_ms": 12.546,
+          "execution_ms": 82.567,
+          "unclassified_overhead_ms": 7.981,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 100.915,
+          "planning_ms": 11.483,
+          "execution_ms": 84.162,
+          "unclassified_overhead_ms": 5.27,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 108.997,
+          "planning_ms": 16.1,
+          "execution_ms": 86.841,
+          "unclassified_overhead_ms": 6.056,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 98.04,
+          "planning_ms": 10.929,
+          "execution_ms": 82.35,
+          "unclassified_overhead_ms": 4.761,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 98.781,
+          "planning_ms": 11.806,
+          "execution_ms": 81.828,
+          "unclassified_overhead_ms": 5.147,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 102.975,
+          "planning_ms": 12.561,
+          "execution_ms": 84.626,
+          "unclassified_overhead_ms": 5.788,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        },
+        {
+          "wall_ms": 103.564,
+          "planning_ms": 13.061,
+          "execution_ms": 84.429,
+          "unclassified_overhead_ms": 6.074,
+          "plan_nodes": [
+            "Aggregate",
+            "Seq Scan"
+          ]
+        }
+      ],
+      "path_a_mmap_lease": [
+        {
+          "wall_ms": 35.557,
+          "planning_ms": 0.1,
+          "execution_ms": 30.291,
+          "unclassified_overhead_ms": 5.166,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 35.623,
+          "planning_ms": 0.1,
+          "execution_ms": 30.484,
+          "unclassified_overhead_ms": 5.039,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 72.015,
+          "planning_ms": 0.12,
+          "execution_ms": 65.76,
+          "unclassified_overhead_ms": 6.135,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 35.711,
+          "planning_ms": 0.098,
+          "execution_ms": 30.036,
+          "unclassified_overhead_ms": 5.577,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 36.699,
+          "planning_ms": 0.114,
+          "execution_ms": 30.005,
+          "unclassified_overhead_ms": 6.58,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 32.868,
+          "planning_ms": 0.071,
+          "execution_ms": 28.446,
+          "unclassified_overhead_ms": 4.351,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 46.238,
+          "planning_ms": 0.151,
+          "execution_ms": 36.106,
+          "unclassified_overhead_ms": 9.981,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 31.974,
+          "planning_ms": 0.072,
+          "execution_ms": 27.41,
+          "unclassified_overhead_ms": 4.492,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 34.391,
+          "planning_ms": 0.11,
+          "execution_ms": 29.451,
+          "unclassified_overhead_ms": 4.83,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 35.542,
+          "planning_ms": 0.097,
+          "execution_ms": 30.351,
+          "unclassified_overhead_ms": 5.094,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 36.734,
+          "planning_ms": 0.111,
+          "execution_ms": 30.619,
+          "unclassified_overhead_ms": 6.004,
+          "plan_nodes": [
+            "Result"
+          ]
+        }
+      ],
+      "path_a_mmap_per_query_chk": [
+        {
+          "wall_ms": 69.159,
+          "planning_ms": 0.091,
+          "execution_ms": 64.078,
+          "unclassified_overhead_ms": 4.99,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 82.86,
+          "planning_ms": 0.107,
+          "execution_ms": 76.619,
+          "unclassified_overhead_ms": 6.134,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 69.824,
+          "planning_ms": 0.096,
+          "execution_ms": 63.441,
+          "unclassified_overhead_ms": 6.287,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 69.007,
+          "planning_ms": 0.084,
+          "execution_ms": 63.452,
+          "unclassified_overhead_ms": 5.471,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 69.211,
+          "planning_ms": 0.095,
+          "execution_ms": 62.974,
+          "unclassified_overhead_ms": 6.142,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 66.575,
+          "planning_ms": 0.091,
+          "execution_ms": 61.912,
+          "unclassified_overhead_ms": 4.572,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 77.539,
+          "planning_ms": 0.131,
+          "execution_ms": 68.147,
+          "unclassified_overhead_ms": 9.261,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 66.845,
+          "planning_ms": 0.075,
+          "execution_ms": 62.216,
+          "unclassified_overhead_ms": 4.554,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 67.261,
+          "planning_ms": 0.076,
+          "execution_ms": 61.749,
+          "unclassified_overhead_ms": 5.436,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 67.952,
+          "planning_ms": 0.079,
+          "execution_ms": 63.29,
+          "unclassified_overhead_ms": 4.583,
+          "plan_nodes": [
+            "Result"
+          ]
+        },
+        {
+          "wall_ms": 77.727,
+          "planning_ms": 0.143,
+          "execution_ms": 70.076,
+          "unclassified_overhead_ms": 7.508,
+          "plan_nodes": [
+            "Result"
+          ]
+        }
+      ],
+      "path_b_customscan_lease": [
+        {
+          "wall_ms": 55.074,
+          "planning_ms": 0.304,
+          "execution_ms": 37.296,
+          "unclassified_overhead_ms": 17.474,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 41.494,
+          "planning_ms": 0.317,
+          "execution_ms": 24.488,
+          "unclassified_overhead_ms": 16.689,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 42.858,
+          "planning_ms": 0.332,
+          "execution_ms": 25.054,
+          "unclassified_overhead_ms": 17.472,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 41.206,
+          "planning_ms": 0.325,
+          "execution_ms": 24.57,
+          "unclassified_overhead_ms": 16.311,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 42.413,
+          "planning_ms": 0.299,
+          "execution_ms": 24.923,
+          "unclassified_overhead_ms": 17.191,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 36.641,
+          "planning_ms": 0.242,
+          "execution_ms": 23.097,
+          "unclassified_overhead_ms": 13.302,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 48.44,
+          "planning_ms": 0.487,
+          "execution_ms": 23.431,
+          "unclassified_overhead_ms": 24.522,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 41.283,
+          "planning_ms": 0.293,
+          "execution_ms": 26.947,
+          "unclassified_overhead_ms": 14.043,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 38.157,
+          "planning_ms": 0.318,
+          "execution_ms": 23.771,
+          "unclassified_overhead_ms": 14.068,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 38.971,
+          "planning_ms": 0.254,
+          "execution_ms": 24.189,
+          "unclassified_overhead_ms": 14.528,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 41.154,
+          "planning_ms": 0.319,
+          "execution_ms": 24.22,
+          "unclassified_overhead_ms": 16.615,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        }
+      ],
+      "path_b_customscan_per_query_chk": [
+        {
+          "wall_ms": 74.952,
+          "planning_ms": 0.298,
+          "execution_ms": 58.749,
+          "unclassified_overhead_ms": 15.905,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 74.481,
+          "planning_ms": 0.319,
+          "execution_ms": 57.933,
+          "unclassified_overhead_ms": 16.229,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 75.135,
+          "planning_ms": 0.317,
+          "execution_ms": 58.35,
+          "unclassified_overhead_ms": 16.468,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 75.601,
+          "planning_ms": 0.301,
+          "execution_ms": 58.696,
+          "unclassified_overhead_ms": 16.604,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 70.562,
+          "planning_ms": 0.242,
+          "execution_ms": 56.644,
+          "unclassified_overhead_ms": 13.676,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 72.48,
+          "planning_ms": 0.239,
+          "execution_ms": 57.094,
+          "unclassified_overhead_ms": 15.147,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 71.066,
+          "planning_ms": 0.247,
+          "execution_ms": 56.996,
+          "unclassified_overhead_ms": 13.823,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 72.039,
+          "planning_ms": 0.268,
+          "execution_ms": 57.195,
+          "unclassified_overhead_ms": 14.576,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 71.246,
+          "planning_ms": 0.24,
+          "execution_ms": 57.352,
+          "unclassified_overhead_ms": 13.654,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 72.263,
+          "planning_ms": 0.272,
+          "execution_ms": 57.136,
+          "unclassified_overhead_ms": 14.855,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        },
+        {
+          "wall_ms": 75.208,
+          "planning_ms": 0.339,
+          "execution_ms": 58.655,
+          "unclassified_overhead_ms": 16.214,
+          "plan_nodes": [
+            "Aggregate",
+            "Custom Scan(AtGIS_SoA_CustomScan)"
+          ]
+        }
+      ]
+    }
+  }
+}

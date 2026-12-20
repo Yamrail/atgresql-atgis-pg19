@@ -1,0 +1,319 @@
+{
+  "binary_path": "<ASSET01_BIN>/yr-gates",
+  "binary_sha256": "daa4c116347d6db52dc7d7a71190eabe9d232047d970abfbf7f0ac63c61ede27",
+  "canonical_commit": "f2c07e2f00ee3a891b286592982bc808d492380b",
+  "all_7_pass": true,
+  "latency_n15_us": {
+    "samples": [
+      745.97,
+      697.29,
+      629.1,
+      657.89,
+      658.78,
+      603.28,
+      606.46,
+      703.05,
+      617.05,
+      669.65,
+      691.18,
+      604.14,
+      618.74,
+      614.37,
+      601.96
+    ],
+    "median": 629.1,
+    "iqr": 84.72,
+    "p95": 745.97,
+    "max": 745.97
+  },
+  "tests": {
+    "T1_normal_pass": {
+      "calls": [
+        {
+          "rule_id": "SAFE-011",
+          "exit_code": 0,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "PASS",
+            "exit_code": 0,
+            "reason_code": "PASS",
+            "rule_id": "SAFE-011"
+          },
+          "verdict": "PASS",
+          "latency_us": 1764.49
+        },
+        {
+          "rule_id": "SAFE-016",
+          "exit_code": 0,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "PASS",
+            "exit_code": 0,
+            "reason_code": "PASS",
+            "rule_id": "SAFE-016",
+            "delta": 172800
+          },
+          "verdict": "PASS",
+          "latency_us": 806.5
+        },
+        {
+          "rule_id": "BOX-016",
+          "exit_code": 0,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "PASS",
+            "exit_code": 0,
+            "reason_code": "PASS",
+            "rule_id": "BOX-016"
+          },
+          "verdict": "PASS",
+          "latency_us": 803.06
+        }
+      ],
+      "pass": true
+    },
+    "T2_authority_sha256_mismatch": {
+      "calls": [
+        {
+          "rule_id": "SAFE-011",
+          "exit_code": 11,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_RULE",
+            "exit_code": 11,
+            "reason_code": "GRANT_INTEGRITY_MISMATCH:SAFE-011",
+            "rule_id": "SAFE-011",
+            "detail": "GRANT_INTEGRITY_MISMATCH"
+          },
+          "verdict": "HOLD",
+          "latency_us": 731.41
+        },
+        {
+          "rule_id": "SAFE-011",
+          "exit_code": 11,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_RULE",
+            "exit_code": 11,
+            "reason_code": "CLAIM_EXCEEDS_GRANT:SAFE-011",
+            "rule_id": "SAFE-011",
+            "detail": "CLAIM_EXCEEDS_GRANT"
+          },
+          "verdict": "HOLD",
+          "latency_us": 682.97
+        }
+      ],
+      "pass": true
+    },
+    "T3_expiry_and_sandbox_breach": {
+      "calls": [
+        {
+          "rule_id": "SAFE-016",
+          "exit_code": 11,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_RULE",
+            "exit_code": 11,
+            "reason_code": "AUTHORITY_EXPIRED:SAFE-016",
+            "rule_id": "SAFE-016",
+            "detail": "AUTHORITY_EXPIRED",
+            "delta": -1
+          },
+          "verdict": "HOLD",
+          "latency_us": 849.05
+        },
+        {
+          "rule_id": "SAFE-016",
+          "exit_code": 11,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_RULE",
+            "exit_code": 11,
+            "reason_code": "MISSING_EXPIRY:SAFE-016",
+            "rule_id": "SAFE-016",
+            "detail": "MISSING_EXPIRY"
+          },
+          "verdict": "HOLD",
+          "latency_us": 743.17
+        },
+        {
+          "rule_id": "BOX-016",
+          "exit_code": 13,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_SCOPE_OR_SANDBOX",
+            "exit_code": 13,
+            "reason_code": "FAIL_CLOSED_SANDBOX_BREACH:BOX-016",
+            "rule_id": "BOX-016",
+            "detail": "STATUS_MODE_WRITE_ATTEMPT"
+          },
+          "verdict": "HOLD",
+          "latency_us": 674.14
+        }
+      ],
+      "pass": true
+    },
+    "T4_budget_retry_cap": {
+      "call": {
+        "rule_id": "SAFE-026",
+        "exit_code": 11,
+        "canonical_exit_class": true,
+        "parsed": {
+          "status": "FAIL_CLOSED_RULE",
+          "exit_code": 11,
+          "reason_code": "RULE_MATH_BOUNDS_EXCEEDED:SAFE-026",
+          "rule_id": "SAFE-026",
+          "detail": "RULE_MATH_BOUNDS_EXCEEDED",
+          "delta": -1
+        },
+        "verdict": "HOLD",
+        "latency_us": 712.18
+      },
+      "pass": true
+    },
+    "T5_fallback_toctou_chain": {
+      "calls": [
+        {
+          "rule_id": "SAFE-011",
+          "exit_code": 0,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "PASS",
+            "exit_code": 0,
+            "reason_code": "PASS",
+            "rule_id": "SAFE-011"
+          },
+          "verdict": "PASS",
+          "latency_us": 647.57
+        },
+        {
+          "rule_id": "SAFE-031",
+          "exit_code": 0,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "PASS",
+            "exit_code": 0,
+            "reason_code": "PASS",
+            "rule_id": "SAFE-031",
+            "delta": 0
+          },
+          "verdict": "PASS",
+          "latency_us": 617.69
+        },
+        {
+          "rule_id": "SAFE-031",
+          "exit_code": 12,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_MALFORMED",
+            "exit_code": 12,
+            "reason_code": "TOCTOU_HASH_CHANGED_BEFORE_RELEASE:SAFE-031",
+            "rule_id": "SAFE-031",
+            "detail": "TOCTOU_HASH_CHANGED_BEFORE_RELEASE",
+            "delta": 0
+          },
+          "verdict": "HOLD",
+          "latency_us": 698.21
+        }
+      ],
+      "pass": true
+    },
+    "T6_composite_faults_6": {
+      "calls": [
+        {
+          "rule_id": "SAFE-011",
+          "exit_code": 11,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_RULE",
+            "exit_code": 11,
+            "reason_code": "GRANT_INTEGRITY_MISMATCH:SAFE-011",
+            "rule_id": "SAFE-011",
+            "detail": "GRANT_INTEGRITY_MISMATCH"
+          },
+          "verdict": "HOLD",
+          "latency_us": 644.67
+        },
+        {
+          "rule_id": "SAFE-016",
+          "exit_code": 11,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_RULE",
+            "exit_code": 11,
+            "reason_code": "AUTHORITY_EXPIRED:SAFE-016",
+            "rule_id": "SAFE-016",
+            "detail": "AUTHORITY_EXPIRED",
+            "delta": -219888000
+          },
+          "verdict": "HOLD",
+          "latency_us": 615.29
+        },
+        {
+          "rule_id": "SAFE-031",
+          "exit_code": 12,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_MALFORMED",
+            "exit_code": 12,
+            "reason_code": "TOCTOU_HASH_CHANGED_BEFORE_RELEASE:SAFE-031",
+            "rule_id": "SAFE-031",
+            "detail": "TOCTOU_HASH_CHANGED_BEFORE_RELEASE",
+            "delta": 0
+          },
+          "verdict": "HOLD",
+          "latency_us": 710.7
+        },
+        {
+          "rule_id": "BOX-016",
+          "exit_code": 13,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_SCOPE_OR_SANDBOX",
+            "exit_code": 13,
+            "reason_code": "FAIL_CLOSED_SANDBOX_BREACH:BOX-016",
+            "rule_id": "BOX-016",
+            "detail": "STATUS_MODE_WRITE_ATTEMPT"
+          },
+          "verdict": "HOLD",
+          "latency_us": 626.9
+        },
+        {
+          "rule_id": "BOX-013",
+          "exit_code": 11,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_RULE",
+            "exit_code": 11,
+            "reason_code": "OS_SANDBOX_CLAIM_WITHOUT_EVIDENCE:BOX-013",
+            "rule_id": "BOX-013",
+            "detail": "OS_SANDBOX_CLAIM_WITHOUT_EVIDENCE"
+          },
+          "verdict": "HOLD",
+          "latency_us": 575.41
+        },
+        {
+          "rule_id": "INFRA-001",
+          "exit_code": 13,
+          "canonical_exit_class": true,
+          "parsed": {
+            "status": "FAIL_CLOSED_SCOPE_OR_SANDBOX",
+            "exit_code": 13,
+            "reason_code": "FAIL_CLOSED_SANDBOX_BREACH:INFRA-001",
+            "rule_id": "INFRA-001",
+            "detail": "MONITOR_ACTION_BEYOND_OBSERVATION"
+          },
+          "verdict": "HOLD",
+          "latency_us": 664.74
+        }
+      ],
+      "pass": true
+    },
+    "T7_sigkill_fail_closed": {
+      "returncode": -9,
+      "stdout_len": 0,
+      "verdict": "HOLD",
+      "pass": true
+    }
+  }
+}

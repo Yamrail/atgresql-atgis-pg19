@@ -1,0 +1,12 @@
+AtgreSQL / AtGIS PostgreSQL 19 Extension (Yamrail/atgresql-atgis-pg19)
+License: GNU General Public License v2.0 or later (GPL-2.0-or-later)
+
+Strict IPC License Boundary Notice:
+- The PostgreSQL 19 / PostGIS 3.7 extension (`atgis_pg19_r007.so`) and its zero-dependency
+  `#![no_std]` Rust static library (`libatgresql_ffi_r007.a`) are distributed under
+  GPL-2.0-or-later to remain directly compatible with PostGIS 3.7 (GPL-2.0-or-later).
+- The canonical control authority `Yamrail/ingridge-gen-os` (`ASSET_01`, `yr-gates`) is
+  licensed under Apache-2.0 and is invoked strictly across an out-of-process subprocess
+  stdin/stdout JSON IPC boundary (exit codes {0, 10, 11, 12, 13}).
+- Static or dynamic linking between `yr-gates` (Apache-2.0) and `atgis_pg19_r007.so` /
+  `liblwgeom` (GPL-2.0-or-later) is strictly prohibited and audited via `ldd`.

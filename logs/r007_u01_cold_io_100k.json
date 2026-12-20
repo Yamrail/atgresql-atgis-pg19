@@ -1,0 +1,9 @@
+{
+  "file_path": "sidecars/bench_100k_e10.atg8",
+  "file_bytes": 3661824,
+  "o_direct_supported": true,
+  "o_direct_read_ms_samples": [2.626, 0.667, 0.509, 0.521, 0.491],
+  "fadvise_dontneed_rc": 0,
+  "fadvise_post_evict_read_ms": 1.311,
+  "cached_reread_ms": 0.613
+}
