@@ -1,7 +1,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
-/// Canonical AtGIS R007 evaluation verdicts (no deprecated local mirror schema).
+/// Canonical AtGIS R007/R011 evaluation verdicts (no deprecated local mirror schema).
 pub const ATG_VERDICT_ALLOW: u8 = 0;
 pub const ATG_VERDICT_HOLD: u8 = 1;
 
@@ -185,7 +185,7 @@ fn validate_sidecar_page(
     Ok(row_count)
 }
 
-/// PATH_A: Full-file scan over mmap'd Epoch-Scoped 8KB SoA sidecar (bypasses PG TOAST completely).
+/// PATH_A: Multi-page scan over resident Epoch-Scoped 8KB SoA sidecar buffer (bypasses PG TOAST completely).
 pub fn scan_sidecar_mmap_count(
     buf: &[u8],
     qxmin: f64,
@@ -261,6 +261,7 @@ pub fn scan_sidecar_mmap_count(
 }
 
 /// PATH_B (CustomScan): Scan a single 8KB SoA page and emit matching row offsets into `out_offsets`.
+/// R011_P2_02 (R010-P3-03 fix): enforces identical query & per-row inverted-BBox parity with PATH_A.
 pub fn scan_sidecar_page_for_customscan(
     page: &[u8],
     qxmin: f64,
@@ -288,6 +289,13 @@ pub fn scan_sidecar_page_for_customscan(
             CAtgEvalResult::allow(0, 0)
         };
     }
+    if qxmin > qxmax || qymin > qymax {
+        return if strict_nan_hold {
+            CAtgEvalResult::hold(TRIP_INVERTED_BBOX)
+        } else {
+            CAtgEvalResult::allow(0, 0)
+        };
+    }
     let mut hits: usize = 0;
     let mut i: usize = 0;
     while i < row_count {
@@ -306,6 +314,13 @@ pub fn scan_sidecar_page_for_customscan(
             i += 1;
             continue;
         }
+        if x0 > x1 || y0 > y1 {
+            if strict_nan_hold {
+                return CAtgEvalResult::hold(TRIP_INVERTED_BBOX);
+            }
+            i += 1;
+            continue;
+        }
         if !(x1 < qxmin || qxmax < x0 || y1 < qymin || qymax < y0) {
             out_offsets[hits] = i as u16;
             hits += 1;
@@ -314,3 +329,4 @@ pub fn scan_sidecar_page_for_customscan(
     }
     CAtgEvalResult::allow(if hits > 0 { 1 } else { 0 }, hits as u64)
 }
+
