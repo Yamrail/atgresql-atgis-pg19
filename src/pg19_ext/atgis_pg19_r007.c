@@ -1,25 +1,31 @@
 /*
- * atgis_pg19_r007.c - PostgreSQL 19.0 extension implementing:
- *   - PATH_A: mmap external Epoch-Scoped 8KB SoA sidecar scan (bypasses PG TOAST)
- *   - PATH_B: Native PostgreSQL 19 CustomScan node (Custom Scan (AtGIS_SoA_CustomScan))
+ * atgis_pg19_r007.c (R011_P2_02 remediated working copy) - PostgreSQL 19.0 extension implementing:
+ *   - PATH_A: pread() chunked external Epoch-Scoped 8KB SoA sidecar scan (SIGBUS-safe, bypasses PG TOAST)
+ *   - PATH_B: Native PostgreSQL 19 CustomScan node (Custom Scan (AtGIS_SoA_CustomScan)) with:
+ *       * pread() page buffer (eliminates SIGBUS on concurrent external ftruncate())
+ *       * strict target_relid binding + reltarget->exprs == NIL + spatial-only qual guard
+ *       * MemoryContextResetCallback for guaranteed zero FD leak on ERROR / LIMIT 1
  *   - Row-wise PostGIS 3.7 GSERIALIZED BBox evaluation with U04 SRID mismatch semantics
  *
- * LICENSE & SAFETY BOUNDARY (R007 D1 / R005-R006):
+ * LICENSE & SAFETY BOUNDARY (R007 D1 / R011 RULE_01):
  *   - Strictly zero linking (static or dynamic) to ASSET_01 (yr-gates / Apache-2.0).
  *   - Rust core (#![no_std], #![forbid(unsafe_code)]) NEVER calls PG ereport(ERROR) / siglongjmp.
- *   - C wrapper interprets CAtgEvalResult AFTER Rust returns and cleans up mmap before ereport().
+ *   - C wrapper interprets CAtgEvalResult AFTER Rust returns and closes fd before ereport().
  */
 
 #include "postgres.h"
 #include "fmgr.h"
 #include "miscadmin.h"
 #include "utils/builtins.h"
+#include "utils/lsyscache.h"
+#include "utils/memutils.h"
 #include "utils/rel.h"
 #include "optimizer/paths.h"
 #include "optimizer/pathnode.h"
 #include "optimizer/planmain.h"
 #include "nodes/extensible.h"
 #include "nodes/pathnodes.h"
+#include "nodes/primnodes.h"
 #include "executor/executor.h"
 #include "executor/tuptable.h"
 #include "commands/explain.h"
@@ -30,7 +36,6 @@
 #include <string.h>
 #include <fcntl.h>
 #include <unistd.h>
-#include <sys/mman.h>
 #include <sys/stat.h>
 #include <errno.h>
 
@@ -52,6 +57,8 @@ PG_MODULE_MAGIC;
 
 #define SIDECAR_PAGE_BYTES 8192
 #define SIDECAR_MAX_ROWS_PER_PAGE 224
+#define SIDECAR_CHUNK_PAGES 32
+#define SIDECAR_CHUNK_BYTES (SIDECAR_PAGE_BYTES * SIDECAR_CHUNK_PAGES)
 
 typedef struct CAtgEvalResult {
     uint8_t  verdict;
@@ -104,7 +111,7 @@ atg_raise_if_hold(const CAtgEvalResult *res, const char *fn_name)
     if (res->verdict != ATG_VERDICT_ALLOW) {
         ereport(ERROR,
                 (errcode(ERRCODE_DATA_EXCEPTION),
-                 errmsg("AtGIS R007 HOLD [%s]: trip_cause=%s (%u) fail_action=%u",
+                 errmsg("AtGIS R011 HOLD [%s]: trip_cause=%s (%u) fail_action=%u",
                         fn_name,
                         atg_trip_cause_str(res->trip_cause),
                         (unsigned) res->trip_cause,
@@ -112,11 +119,36 @@ atg_raise_if_hold(const CAtgEvalResult *res, const char *fn_name)
     }
 }
 
+/*
+ * SIGBUS-safe exact pread() helper (R011_P2_02 / R010-P3-01 fix).
+ * Returns `want` on full read, `< want` on short read/EOF (e.g. concurrent ftruncate),
+ * or `-1` on hard I/O error.
+ */
+static ssize_t
+atg_pread_exact(int fd, uint8_t *buf, size_t want, off_t offset)
+{
+    size_t done = 0;
+    while (done < want) {
+        ssize_t n = pread(fd, buf + done, want - done, offset + (off_t) done);
+        if (n < 0) {
+            if (errno == EINTR)
+                continue;
+            return -1;
+        }
+        if (n == 0) {
+            return (ssize_t) done;
+        }
+        done += (size_t) n;
+    }
+    return (ssize_t) done;
+}
+
 /* ============================================================================
  * Session-scoped configuration for PATH_B PostgreSQL 19 CustomScan
  * ============================================================================ */
 typedef struct AtgCustomScanConfig {
     bool     enabled;
+    Oid      target_relid;
     char     sidecar_path[1024];
     double   qxmin;
     double   qymin;
@@ -129,20 +161,22 @@ typedef struct AtgCustomScanConfig {
     bool     strict_nan_hold;
 } AtgCustomScanConfig;
 
-static AtgCustomScanConfig g_cs_cfg = { false };
+static AtgCustomScanConfig g_cs_cfg = { false, InvalidOid };
 static set_rel_pathlist_hook_type prev_set_rel_pathlist_hook = NULL;
 
 typedef struct AtgCustomScanState {
-    CustomScanState css;
-    int             fd;
-    const uint8_t  *map_ptr;
-    size_t          map_len;
-    size_t          num_pages;
-    size_t          cur_page;
-    uint16_t        page_hits[SIDECAR_MAX_ROWS_PER_PAGE];
-    size_t          page_hit_count;
-    size_t          page_hit_idx;
-    uint64_t        total_emitted;
+    CustomScanState      css;
+    int                  fd;
+    size_t               file_len;
+    size_t               num_pages;
+    size_t               cur_page;
+    uint8_t              page_buf[SIDECAR_PAGE_BYTES];
+    uint16_t             page_hits[SIDECAR_MAX_ROWS_PER_PAGE];
+    size_t               page_hit_count;
+    size_t               page_hit_idx;
+    uint64_t             total_emitted;
+    MemoryContextCallback cleanup_cb;
+    bool                 cleanup_registered;
 } AtgCustomScanState;
 
 static Plan *atg_plan_custom_path(PlannerInfo *root, RelOptInfo *rel,
@@ -174,6 +208,40 @@ static CustomExecMethods atg_custom_exec_methods = {
     .ExplainCustomScan = atg_explain_custom_scan,
 };
 
+/*
+ * R011_P2_02 (R010-P3-02 fix): Only allow CustomScan when WHERE quals are either
+ * empty (unfiltered spatial sidecar COUNT(*)) OR a single spatial `&&` OpExpr.
+ * Any additional or non-spatial predicate (e.g. `id < 5`) falls back to standard PG planner.
+ */
+static bool
+atg_quals_eligible_for_sidecar(List *baserestrictinfo)
+{
+    RestrictInfo *rinfo;
+    OpExpr       *op;
+    char         *opname;
+    bool          is_bbox_op;
+
+    if (baserestrictinfo == NIL)
+        return true;
+
+    if (list_length(baserestrictinfo) != 1)
+        return false;
+
+    rinfo = (RestrictInfo *) linitial(baserestrictinfo);
+    if (!IsA(rinfo, RestrictInfo) || rinfo->clause == NULL)
+        return false;
+
+    if (!IsA(rinfo->clause, OpExpr))
+        return false;
+
+    op = (OpExpr *) rinfo->clause;
+    opname = get_opname(op->opno);
+    is_bbox_op = (opname != NULL && strcmp(opname, "&&") == 0);
+    if (opname != NULL)
+        pfree(opname);
+    return is_bbox_op;
+}
+
 static void
 atg_set_rel_pathlist(PlannerInfo *root, RelOptInfo *rel, Index rti, RangeTblEntry *rte)
 {
@@ -181,6 +249,18 @@ atg_set_rel_pathlist(PlannerInfo *root, RelOptInfo *rel, Index rti, RangeTblEntr
         prev_set_rel_pathlist_hook(root, rel, rti, rte);
 
     if (!g_cs_cfg.enabled || rel->reloptkind != RELOPT_BASEREL || rte->rtekind != RTE_RELATION)
+        return;
+
+    /* R011_P2_02: Fail-closed unless bound to exact target relation OID */
+    if (g_cs_cfg.target_relid == InvalidOid || rte->relid != g_cs_cfg.target_relid)
+        return;
+
+    /* R011_P2_02: Sidecar emits minimal virtual tuples (COUNT(*) safe only when no column values required) */
+    if (rel->reltarget == NULL || rel->reltarget->exprs != NIL)
+        return;
+
+    /* R011_P2_02: Reject any residual/extra non-spatial WHERE predicate */
+    if (!atg_quals_eligible_for_sidecar(rel->baserestrictinfo))
         return;
 
     /* Attach CustomPath with ultra-low cost so PG 19 planner selects AtGIS_SoA_CustomScan */
@@ -211,7 +291,7 @@ atg_plan_custom_path(PlannerInfo *root, RelOptInfo *rel,
 {
     CustomScan *cscan = makeNode(CustomScan);
     cscan->scan.plan.targetlist = tlist;
-    /* Sidecar evaluates spatial filter directly; do not re-evaluate qual on minimal slot */
+    /* Verified by atg_quals_eligible_for_sidecar: only empty or single spatial && qual reaches here */
     cscan->scan.plan.qual = NIL;
     cscan->scan.scanrelid = rel->relid;
     cscan->flags = best_path->flags;
@@ -229,21 +309,25 @@ atg_create_custom_scan_state(CustomScan *cscan)
     NodeSetTag(state, T_CustomScanState);
     state->css.methods = &atg_custom_exec_methods;
     state->fd = -1;
+    state->cleanup_registered = false;
     return (Node *) state;
 }
 
 static void
-atg_unmap_state(AtgCustomScanState *state)
+atg_close_state(AtgCustomScanState *state)
 {
-    if (state->map_ptr != NULL && state->map_len > 0) {
-        munmap((void *) state->map_ptr, state->map_len);
-        state->map_ptr = NULL;
-        state->map_len = 0;
-    }
     if (state->fd >= 0) {
         close(state->fd);
         state->fd = -1;
     }
+    state->file_len = 0;
+}
+
+static void
+atg_memctx_cleanup_cb(void *arg)
+{
+    AtgCustomScanState *state = (AtgCustomScanState *) arg;
+    atg_close_state(state);
 }
 
 static void
@@ -251,11 +335,9 @@ atg_begin_custom_scan(CustomScanState *node, EState *estate, int eflags)
 {
     AtgCustomScanState *state = (AtgCustomScanState *) node;
     struct stat st;
-    void *ptr;
 
     state->fd = -1;
-    state->map_ptr = NULL;
-    state->map_len = 0;
+    state->file_len = 0;
     state->num_pages = 0;
     state->cur_page = 0;
     state->page_hit_count = 0;
@@ -265,26 +347,26 @@ atg_begin_custom_scan(CustomScanState *node, EState *estate, int eflags)
     if (eflags & EXEC_FLAG_EXPLAIN_ONLY)
         return;
 
+    if (!state->cleanup_registered && estate != NULL && estate->es_query_cxt != NULL) {
+        state->cleanup_cb.func = atg_memctx_cleanup_cb;
+        state->cleanup_cb.arg = state;
+        MemoryContextRegisterResetCallback(estate->es_query_cxt, &state->cleanup_cb);
+        state->cleanup_registered = true;
+    }
+
     state->fd = open(g_cs_cfg.sidecar_path, O_RDONLY);
     if (state->fd < 0) {
         ereport(ERROR, (errcode(ERRCODE_IO_ERROR),
-                        errmsg("AtGIS R007 HOLD [CustomScan]: failed to open sidecar \"%s\": %m",
+                        errmsg("AtGIS R011 HOLD [CustomScan]: failed to open sidecar \"%s\": %m",
                                g_cs_cfg.sidecar_path)));
     }
     if (fstat(state->fd, &st) != 0 || st.st_size <= 0 || (st.st_size % SIDECAR_PAGE_BYTES) != 0) {
-        atg_unmap_state(state);
+        atg_close_state(state);
         ereport(ERROR, (errcode(ERRCODE_DATA_EXCEPTION),
-                        errmsg("AtGIS R007 HOLD [CustomScan]: trip_cause=TRUNCATED_OR_MISALIGNED_PAGE (107)")));
+                        errmsg("AtGIS R011 HOLD [CustomScan]: trip_cause=TRUNCATED_OR_MISALIGNED_PAGE (107)")));
     }
-    ptr = mmap(NULL, (size_t) st.st_size, PROT_READ, MAP_PRIVATE, state->fd, 0);
-    if (ptr == MAP_FAILED) {
-        atg_unmap_state(state);
-        ereport(ERROR, (errcode(ERRCODE_IO_ERROR),
-                        errmsg("AtGIS R007 HOLD [CustomScan]: mmap failed: %m")));
-    }
-    state->map_ptr = (const uint8_t *) ptr;
-    state->map_len = (size_t) st.st_size;
-    state->num_pages = state->map_len / SIDECAR_PAGE_BYTES;
+    state->file_len = (size_t) st.st_size;
+    state->num_pages = state->file_len / SIDECAR_PAGE_BYTES;
 }
 
 static TupleTableSlot *
@@ -298,7 +380,7 @@ atg_exec_custom_scan(CustomScanState *node)
             state->page_hit_idx++;
             state->total_emitted++;
             ExecClearTuple(slot);
-            /* Populate minimal virtual tuple (COUNT(*) requires only a valid non-NULL slot) */
+            /* Populate minimal virtual tuple (COUNT(*) verified by rel->reltarget->exprs == NIL) */
             MemSet(slot->tts_isnull, true, slot->tts_tupleDescriptor->natts * sizeof(bool));
             ExecStoreVirtualTuple(slot);
             if (node->ss.ps.ps_ProjInfo) {
@@ -316,11 +398,17 @@ atg_exec_custom_scan(CustomScanState *node)
             return ExecClearTuple(slot);
         }
 
-        const uint8_t *page_ptr = state->map_ptr + (state->cur_page * SIDECAR_PAGE_BYTES);
+        off_t page_off = (off_t) (state->cur_page * SIDECAR_PAGE_BYTES);
+        ssize_t got = atg_pread_exact(state->fd, state->page_buf, SIDECAR_PAGE_BYTES, page_off);
+        if (got != (ssize_t) SIDECAR_PAGE_BYTES) {
+            atg_close_state(state);
+            ereport(ERROR, (errcode(ERRCODE_DATA_EXCEPTION),
+                            errmsg("AtGIS R011 HOLD [CustomScan]: trip_cause=TRUNCATED_OR_MISALIGNED_PAGE (107)")));
+        }
         state->cur_page++;
 
         CAtgEvalResult res = atgis_r007_scan_sidecar_page_c(
-            page_ptr, SIDECAR_PAGE_BYTES,
+            state->page_buf, SIDECAR_PAGE_BYTES,
             g_cs_cfg.qxmin, g_cs_cfg.qymin, g_cs_cfg.qxmax, g_cs_cfg.qymax,
             g_cs_cfg.qsrid,
             g_cs_cfg.current_epoch, g_cs_cfg.max_stale,
@@ -329,7 +417,7 @@ atg_exec_custom_scan(CustomScanState *node)
             state->page_hits, SIDECAR_MAX_ROWS_PER_PAGE);
 
         if (res.verdict != ATG_VERDICT_ALLOW) {
-            atg_unmap_state(state);
+            atg_close_state(state);
             atg_raise_if_hold(&res, "AtGIS_SoA_CustomScan");
         }
 
@@ -342,7 +430,7 @@ static void
 atg_end_custom_scan(CustomScanState *node)
 {
     AtgCustomScanState *state = (AtgCustomScanState *) node;
-    atg_unmap_state(state);
+    atg_close_state(state);
 }
 
 static void
@@ -359,6 +447,8 @@ static void
 atg_explain_custom_scan(CustomScanState *node, List *ancestors, ExplainState *es)
 {
     ExplainPropertyText("AtGIS Sidecar Path", g_cs_cfg.sidecar_path, es);
+    ExplainPropertyText("AtGIS IO Mode", "pread_8kb_sigbus_safe", es);
+    ExplainPropertyInteger("AtGIS Target Relid", NULL, (int64) g_cs_cfg.target_relid, es);
     ExplainPropertyInteger("AtGIS Epoch", NULL, (int64) g_cs_cfg.current_epoch, es);
     ExplainPropertyBool("AtGIS Verify Checksum", g_cs_cfg.verify_checksum, es);
 }
@@ -374,11 +464,21 @@ _PG_init(void)
  * SQL-callable functions
  * ============================================================================ */
 
+/* Legacy unbound signature: fails closed (target_relid = InvalidOid) unless disabled */
 PG_FUNCTION_INFO_V1(atgis_r007_configure_customscan);
 Datum
 atgis_r007_configure_customscan(PG_FUNCTION_ARGS)
 {
+    int64_t current_epoch = PG_GETARG_INT64(7);
+    int64_t max_stale = PG_GETARG_INT64(8);
+
+    if (current_epoch < 0 || max_stale < 0) {
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+                        errmsg("AtGIS R011 HOLD [configure_customscan]: negative epoch parameter")));
+    }
+
     g_cs_cfg.enabled = PG_GETARG_BOOL(0);
+    g_cs_cfg.target_relid = InvalidOid;
     if (!PG_ARGISNULL(1)) {
         char *p = text_to_cstring(PG_GETARG_TEXT_PP(1));
         strlcpy(g_cs_cfg.sidecar_path, p, sizeof(g_cs_cfg.sidecar_path));
@@ -389,14 +489,52 @@ atgis_r007_configure_customscan(PG_FUNCTION_ARGS)
     g_cs_cfg.qxmax = PG_GETARG_FLOAT8(4);
     g_cs_cfg.qymax = PG_GETARG_FLOAT8(5);
     g_cs_cfg.qsrid = PG_GETARG_INT32(6);
-    g_cs_cfg.current_epoch = (uint64_t) PG_GETARG_INT64(7);
-    g_cs_cfg.max_stale = (uint64_t) PG_GETARG_INT64(8);
+    g_cs_cfg.current_epoch = (uint64_t) current_epoch;
+    g_cs_cfg.max_stale = (uint64_t) max_stale;
     g_cs_cfg.verify_checksum = PG_GETARG_BOOL(9);
     g_cs_cfg.strict_nan_hold = PG_GETARG_BOOL(10);
     PG_RETURN_BOOL(g_cs_cfg.enabled);
 }
 
-/* PATH_A: mmap external Epoch-Scoped 8KB SoA sidecar scan (bypasses PG TOAST) */
+/* R011_P2_02 bound signature: binds CustomScan strictly to a specific target_relid (regclass) */
+PG_FUNCTION_INFO_V1(atgis_r011_configure_customscan_bound);
+Datum
+atgis_r011_configure_customscan_bound(PG_FUNCTION_ARGS)
+{
+    bool    enabled = PG_GETARG_BOOL(0);
+    Oid     target_relid = PG_ARGISNULL(1) ? InvalidOid : PG_GETARG_OID(1);
+    int64_t current_epoch = PG_GETARG_INT64(8);
+    int64_t max_stale = PG_GETARG_INT64(9);
+
+    if (current_epoch < 0 || max_stale < 0) {
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+                        errmsg("AtGIS R011 HOLD [configure_customscan_bound]: negative epoch parameter")));
+    }
+    if (enabled && target_relid == InvalidOid) {
+        ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
+                        errmsg("AtGIS R011 HOLD [configure_customscan_bound]: target_relid must be non-null when enabled")));
+    }
+
+    g_cs_cfg.enabled = enabled;
+    g_cs_cfg.target_relid = target_relid;
+    if (!PG_ARGISNULL(2)) {
+        char *p = text_to_cstring(PG_GETARG_TEXT_PP(2));
+        strlcpy(g_cs_cfg.sidecar_path, p, sizeof(g_cs_cfg.sidecar_path));
+        pfree(p);
+    }
+    g_cs_cfg.qxmin = PG_GETARG_FLOAT8(3);
+    g_cs_cfg.qymin = PG_GETARG_FLOAT8(4);
+    g_cs_cfg.qxmax = PG_GETARG_FLOAT8(5);
+    g_cs_cfg.qymax = PG_GETARG_FLOAT8(6);
+    g_cs_cfg.qsrid = PG_GETARG_INT32(7);
+    g_cs_cfg.current_epoch = (uint64_t) current_epoch;
+    g_cs_cfg.max_stale = (uint64_t) max_stale;
+    g_cs_cfg.verify_checksum = PG_GETARG_BOOL(10);
+    g_cs_cfg.strict_nan_hold = PG_GETARG_BOOL(11);
+    PG_RETURN_BOOL(g_cs_cfg.enabled);
+}
+
+/* PATH_A: SIGBUS-safe chunked pread() external Epoch-Scoped 8KB SoA sidecar scan */
 PG_FUNCTION_INFO_V1(atgis_r007_mmap_sidecar_count);
 Datum
 atgis_r007_mmap_sidecar_count(PG_FUNCTION_ARGS)
@@ -414,15 +552,17 @@ atgis_r007_mmap_sidecar_count(PG_FUNCTION_ARGS)
 
     int fd;
     struct stat st;
-    void *ptr;
-    CAtgEvalResult res;
+    uint8_t *chunk_buf;
+    size_t total_pages;
+    size_t p;
+    uint64_t total_hits = 0;
 
     CHECK_FOR_INTERRUPTS();
 
     if (current_epoch < 0 || max_stale < 0) {
         pfree(path);
         ereport(ERROR, (errcode(ERRCODE_INVALID_PARAMETER_VALUE),
-                        errmsg("AtGIS R007 HOLD [mmap_sidecar]: negative epoch parameter")));
+                        errmsg("AtGIS R011 HOLD [pread_sidecar]: negative epoch parameter")));
     }
 
     fd = open(path, O_RDONLY);
@@ -430,35 +570,60 @@ atgis_r007_mmap_sidecar_count(PG_FUNCTION_ARGS)
         int e = errno;
         pfree(path);
         ereport(ERROR, (errcode(ERRCODE_IO_ERROR),
-                        errmsg("AtGIS R007 HOLD [mmap_sidecar]: open failed (errno=%d)", e)));
+                        errmsg("AtGIS R011 HOLD [pread_sidecar]: open failed (errno=%d)", e)));
     }
     pfree(path);
 
-    if (fstat(fd, &st) != 0 || st.st_size <= 0) {
+    if (fstat(fd, &st) != 0 || st.st_size <= 0 || (st.st_size % SIDECAR_PAGE_BYTES) != 0) {
         close(fd);
         ereport(ERROR, (errcode(ERRCODE_DATA_EXCEPTION),
-                        errmsg("AtGIS R007 HOLD [mmap_sidecar]: trip_cause=TRUNCATED_OR_MISALIGNED_PAGE (107)")));
+                        errmsg("AtGIS R011 HOLD [pread_sidecar]: trip_cause=TRUNCATED_OR_MISALIGNED_PAGE (107)")));
     }
 
-    ptr = mmap(NULL, (size_t) st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    total_pages = (size_t) st.st_size / SIDECAR_PAGE_BYTES;
+    chunk_buf = (uint8_t *) palloc(SIDECAR_CHUNK_BYTES);
+
+    p = 0;
+    while (p < total_pages) {
+        size_t batch = total_pages - p;
+        size_t want;
+        ssize_t got;
+        CAtgEvalResult res;
+
+        CHECK_FOR_INTERRUPTS();
+
+        if (batch > SIDECAR_CHUNK_PAGES)
+            batch = SIDECAR_CHUNK_PAGES;
+        want = batch * SIDECAR_PAGE_BYTES;
+
+        got = atg_pread_exact(fd, chunk_buf, want, (off_t) (p * SIDECAR_PAGE_BYTES));
+        if (got != (ssize_t) want) {
+            close(fd);
+            pfree(chunk_buf);
+            ereport(ERROR, (errcode(ERRCODE_DATA_EXCEPTION),
+                            errmsg("AtGIS R011 HOLD [pread_sidecar]: trip_cause=TRUNCATED_OR_MISALIGNED_PAGE (107)")));
+        }
+
+        res = atgis_r007_scan_sidecar_mmap_c(
+            chunk_buf, want,
+            qxmin, qymin, qxmax, qymax, qsrid,
+            (uint64_t) current_epoch, (uint64_t) max_stale,
+            verify_checksum ? 1 : 0,
+            strict_nan_hold ? 1 : 0);
+
+        if (res.verdict != ATG_VERDICT_ALLOW) {
+            close(fd);
+            pfree(chunk_buf);
+            atg_raise_if_hold(&res, "atgis_r007_mmap_sidecar_count");
+        }
+
+        total_hits += res.match_count;
+        p += batch;
+    }
+
     close(fd);
-    if (ptr == MAP_FAILED) {
-        ereport(ERROR, (errcode(ERRCODE_IO_ERROR),
-                        errmsg("AtGIS R007 HOLD [mmap_sidecar]: mmap failed")));
-    }
-
-    res = atgis_r007_scan_sidecar_mmap_c(
-        (const uint8_t *) ptr, (size_t) st.st_size,
-        qxmin, qymin, qxmax, qymax, qsrid,
-        (uint64_t) current_epoch, (uint64_t) max_stale,
-        verify_checksum ? 1 : 0,
-        strict_nan_hold ? 1 : 0);
-
-    munmap(ptr, (size_t) st.st_size);
-
-    /* Interpret CAtgEvalResult strictly on C side AFTER Rust returned & munmap completed */
-    atg_raise_if_hold(&res, "atgis_r007_mmap_sidecar_count");
-    PG_RETURN_INT64((int64_t) res.match_count);
+    pfree(chunk_buf);
+    PG_RETURN_INT64((int64_t) total_hits);
 }
 
 /* Row-wise GSERIALIZED BBox intersection (with U04 SRID mismatch + NaN/Inf semantics) */
@@ -515,3 +680,4 @@ atgis_r007_bbox_coords_eval(PG_FUNCTION_ARGS)
     atg_raise_if_hold(&res, "atgis_r007_bbox_coords_eval");
     PG_RETURN_BOOL(res.match_flag != 0);
 }
+
